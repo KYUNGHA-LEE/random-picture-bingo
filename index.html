@@ -7,6 +7,7 @@
 <title>그림보고 랜덤 빙고 게임</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
   /* 브랜드 컬러 — 네이비 × 파스텔 (2026-12-14) */
   :root{
@@ -552,6 +553,16 @@
     gap: 12px;
   }
   .panel-header h2 { font-size: 22px; color: var(--navy); }
+  .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* 학생 입장 QR 팝업 */
+  .qr-overlay { position: fixed; inset: 0; background: rgba(21,28,51,0.92); display: flex; align-items: center;
+                justify-content: center; z-index: 2500; padding: 16px; animation: fadeIn 0.2s; }
+  .qr-box { background: var(--card); border: 3px solid var(--butter); border-radius: 24px; padding: 26px 32px;
+            text-align: center; max-width: 100%; }
+  .qr-title { font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; color: var(--navy); margin-bottom: 14px; word-break: keep-all; }
+  .qr-box img { display: block; width: min(60vh, 78vw); height: auto; margin: 0 auto; image-rendering: pixelated; }
+  .qr-url-big { margin: 14px 0 18px; font-size: clamp(18px, 2.6vw, 30px); font-weight: 900; color: var(--ink); word-break: break-all; }
 
   @media (max-width: 640px) {
     header.app-head .headtop{ padding:14px 16px; align-items:flex-start; }
@@ -616,7 +627,11 @@
     <div class="card main-panel">
       <div class="panel-header">
         <h2>👨‍🏫 선생님 화면</h2>
-        <button id="resetBtn" class="btn btn-danger">🔄 게임 초기화</button>
+        <div class="head-actions">
+          <button id="startBtn" class="btn btn-primary" title="누르면 지금 들어와 있는 학생들에게 무작위 빙고판이 생깁니다 (늦게 온 학생은 들어올 때 생김)">🚀 게임 시작</button>
+          <button id="qrOpenBtn" class="btn btn-secondary">📱 학생 입장 QR</button>
+          <button id="resetBtn" class="btn btn-danger">🔄 게임 초기화</button>
+        </div>
       </div>
       <hr>
 
@@ -677,15 +692,7 @@
 
       <hr>
 
-      <div class="section-title">3️⃣ 게임 시작</div>
-      <button class="btn btn-primary" id="startBtn">🚀 빙고 보드 생성 & 게임 시작</button>
-      <p class="hint" style="font-size: 12px; margin-top: 8px;">
-        시작 시 모든 학생에게 무작위 빙고판이 배정됩니다.
-      </p>
-
-      <hr>
-
-      <div class="section-title">4️⃣ 그림 출제 <span class="badge" id="calledCount">0 / 0</span></div>
+      <div class="section-title">3️⃣ 그림 출제 <span class="badge" id="calledCount">0 / 0</span></div>
       <p class="hint" style="margin-bottom: 10px;">
         [다음 그림]을 누르면 아직 안 나온 그림 중 하나가 무작위로 학생 화면에 나옵니다. 선생님은 넘기기만 하면 돼요.
       </p>
@@ -737,6 +744,16 @@
     <button class="btn close-winner" id="closeWinnerBtn">닫기</button>
   </div>
 
+  <!-- 학생 입장 QR 팝업 (빔프로젝터용) -->
+  <div id="qrOverlay" class="qr-overlay" style="display: none;">
+    <div class="qr-box">
+      <div class="qr-title">📱 휴대폰 카메라로 찍어서 들어오세요</div>
+      <img id="qrBig" alt="학생 입장 QR">
+      <div class="qr-url-big" id="qrUrlBig"></div>
+      <button class="btn btn-primary" id="qrCloseBtn">닫기</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast" style="display:none"></div>
 </div>
 
@@ -744,7 +761,7 @@
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
   import {
     getDatabase, ref as dbRef, set, get, onValue, push, update, remove,
-    onDisconnect, child, serverTimestamp
+    onDisconnect, child, serverTimestamp, runTransaction
   } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
   import { firebaseConfig } from './firebase_config.js';
 
@@ -875,18 +892,39 @@
     if (!name) { showToast('닉네임을 입력해 주세요'); return; }
 
     role = 'student';
-    myId = safeId();
+    // 이 창의 참여 번호 (새로고침해도 유지)
+    myId = sessionStorage.getItem('pbMyId') || safeId();
+
+    // 다시 들어온 학생이면 원래 자리(빙고판·표시한 칸)를 그대로 이어서 쓴다
+    //  - 같은 창에서 새로고침: 같은 참여 번호
+    //  - 창을 닫았다가 다시 열기: 같은 이름 + 지금 접속해 있지 않은 자리
+    let prev = null;
+    try {
+      const parts = (await get(child(gameRef, 'participants'))).val() || {};
+      if (parts[myId] && parts[myId].name === name) {
+        prev = parts[myId];
+      } else {
+        const found = Object.entries(parts).find(([, p]) => p && p.name === name && !p.online);
+        if (found) { myId = found[0]; prev = found[1]; }
+      }
+    } catch (e) { console.error(e); }
+    sessionStorage.setItem('pbMyId', myId);
 
     const myRef = child(gameRef, `participants/${myId}`);
-    await set(myRef, {
-      name,
-      online: true,
-      bingo: false,
-      joinedAt: serverTimestamp()
-    });
+    if (prev) {
+      await update(myRef, { online: true });
+    } else {
+      await set(myRef, {
+        name,
+        online: true,
+        bingo: false,
+        joinedAt: serverTimestamp()
+      });
+    }
     onDisconnect(myRef).update({ online: false });
 
     showStudentPanel(name);
+    if (prev && prev.board) showToast('다시 들어왔어요. 하던 빙고판으로 이어서 해요');
   };
 
   $('nicknameInput').addEventListener('keydown', e => {
@@ -896,9 +934,35 @@
   // ============================================================
   // 선생님 패널
   // ============================================================
+  // 학생이 들어올 주소 (시험용 방이면 ?room= 을 붙인다)
+  function studentUrl() {
+    const base = location.origin + location.pathname.replace(/index\.html$/, '');
+    return ROOM_ID === 'main' ? base : `${base}?room=${encodeURIComponent(ROOM_ID)}`;
+  }
+
+  // 학생 입장 QR — 평소에는 숨겨 두고, [📱 학생 입장 QR] 버튼을 누르면 팝업으로 크게 (빔프로젝터용)
+  function setupQr() {
+    const url = studentUrl();
+    $('qrUrlBig').textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (typeof qrcode === 'function') {
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      $('qrBig').src = qr.createDataURL(8, 2);
+    } else {
+      $('qrBig').style.display = 'none';   // QR 도구를 못 불러오면 주소 글자만 보여 준다
+    }
+    const close = () => { $('qrOverlay').style.display = 'none'; };
+    $('qrOpenBtn').onclick = () => { $('qrOverlay').style.display = 'flex'; };
+    $('qrCloseBtn').onclick = close;
+    $('qrOverlay').onclick = e => { if (e.target.id === 'qrOverlay') close(); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  }
+
   function showTeacherPanel() {
     $('loginScreen').style.display = 'none';
     $('teacherPanel').style.display = 'block';
+    setupQr();
 
     onValue(child(gameRef, 'participants'), snap => {
       const data = snap.val() || {};
@@ -1203,7 +1267,7 @@
   async function nextImage() {
     if (nextBusy) return;
     const startedSnap = await get(child(gameRef, 'gameStarted'));
-    if (!startedSnap.val()) { showToast('먼저 3️⃣ 게임 시작을 눌러 주세요'); return; }
+    if (!startedSnap.val()) { showToast('먼저 위의 [🚀 게임 시작]을 눌러 주세요'); return; }
     const left = remainingIds();
     if (left.length === 0) { showToast('모든 그림이 다 나왔어요'); return; }
     const id = left[Math.floor(Math.random() * left.length)];
@@ -1316,12 +1380,15 @@
       myBoard = snap.val();
       renderBoard();
       updateStatus();
+      maybeMakeMyBoard();
     });
 
     onValue(child(gameRef, 'size'), snap => {
       const sz = snap.val();
       if (sz) mySize = sz;
+      studentSizeLoaded = true;
       renderBoard();
+      maybeMakeMyBoard();
     });
 
     // 그림 데이터 (빙고판·오버레이에서 사용)
@@ -1329,6 +1396,7 @@
       imagesCache = snap.val() || {};
       renderBoard();
       renderNow();
+      maybeMakeMyBoard();
     });
 
     // 지금 나온 그림 — 선생님이 [다음 그림]을 누를 때까지 빙고판 위에 남겨 둔다
@@ -1342,7 +1410,11 @@
       if (!isNaN(g) && g >= 1) bingoGoal = g;
     });
 
-    onValue(child(gameRef, 'gameStarted'), () => updateStatus());
+    onValue(child(gameRef, 'gameStarted'), snap => {
+      studentGameStarted = !!snap.val();
+      updateStatus();
+      maybeMakeMyBoard();
+    });
 
     onValue(child(gameRef, 'currentImage'), snap => {
       if (snap.exists() && snap.val()) {
@@ -1371,6 +1443,29 @@
     };
   }
 
+  // 게임 중에 들어온 학생(늦게 온 학생, 나갔다 다시 온 학생)은 빙고판을 스스로 만든다.
+  // 예전에는 선생님이 [게임 시작]을 누를 때 접속해 있던 학생만 빙고판을 받았다.
+  let studentGameStarted = false;
+  let studentSizeLoaded = false;
+  let makingBoard = false;
+  function maybeMakeMyBoard() {
+    if (role !== 'student' || makingBoard || !studentGameStarted || !studentSizeLoaded) return;
+    if (myBoard && Array.isArray(myBoard) && myBoard.length) return;
+    const ids = Object.keys(imagesCache);
+    const need = mySize * mySize;
+    if (ids.length < need) return;
+    makingBoard = true;
+    const board = shuffle(ids).slice(0, need).map(iid => ({
+      imageId: iid,
+      name: imagesCache[iid].name,
+      marked: false
+    }));
+    // 선생님이 같은 순간에 빙고판을 만들었으면 그것을 쓴다 (덮어쓰지 않음)
+    runTransaction(child(gameRef, `participants/${myId}/board`), cur => (cur ? undefined : board))
+      .catch(err => console.error(err))
+      .finally(() => { makingBoard = false; });
+  }
+
   async function updateStatus() {
     const startedSnap = await get(child(gameRef, 'gameStarted'));
     const started = startedSnap.val();
@@ -1379,7 +1474,7 @@
       banner.style.display = 'none';
     } else if (started) {
       banner.style.display = 'block';
-      banner.textContent = '⚠️ 게임은 시작됐지만 빙고판이 없습니다. 선생님이 다시 시작 버튼을 눌러야 해요.';
+      banner.textContent = '⏳ 빙고판을 만드는 중이에요. 계속 안 나오면 선생님께 알려 주세요.';
     } else {
       banner.style.display = 'block';
       banner.textContent = '⏳ 선생님이 게임을 시작할 때까지 기다려 주세요...';
