@@ -8,34 +8,85 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
+  /* 브랜드 컬러 — 네이비 × 파스텔 (2026-12-14) */
+  :root{
+    --navy:#1E2B50; --navy-dark:#151C33; --navy-soft:#E9EBF3;
+    --ink:#151C33; --muted:#5B6178; --line:#DFE1EA;
+    --cream:#F7F5FC; --card:#FFFFFF; --paper:#FCFBF9;
+    --peach:#FFC9AE;     --peach-soft:#FFF3EB;
+    --lavender:#C8B6EE;  --lavender-soft:#F3EEFC;
+    --mint:#B5E6CF;      --mint-soft:#E9F8F1;
+    --butter:#FFE7A0;    --butter-soft:#FFF8DF;
+    --danger:#B4232A;
+    --onnavy:#FBFAF7;
+  }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
     font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: linear-gradient(135deg, #d6f0d6 0%, #c0ebe6 50%, #f1f3c8 100%);
-    background-attachment: fixed;
+    background: var(--cream);
     min-height: 100vh;
-    color: #44524a;
+    color: var(--ink);
     padding: 16px;
     overflow-x: hidden;
   }
-  .container { max-width: 1100px; margin: 0 auto; }
+  .container { max-width: 1280px; margin: 0 auto; }
 
-  .header { text-align: center; color: #3f8c54; margin-bottom: 24px; }
-  .header h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 900; text-shadow: 0 2px 0 rgba(255,255,255,0.7); letter-spacing: 0.5px; }
-  .header p { color: #6f9a7e; margin-top: 6px; font-size: 15px; }
+  /* 선생님 화면: 왼쪽 참여자 목록 + 오른쪽 진행 화면 */
+  .teacher-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .teacher-layout > .card { margin-bottom: 0; }
+  .side-panel { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; padding: 18px; }
+  .side-panel .participants { flex-direction: column; flex-wrap: nowrap; gap: 6px; margin-top: 4px; }
+  .side-panel .participant-chip { border-radius: 10px; word-break: break-all; }
+  .main-panel { min-width: 0; }
+  @media (max-width: 900px) {
+    .teacher-layout { grid-template-columns: 1fr; }
+    .side-panel { position: static; max-height: none; order: 2; }
+    .side-panel .participants { flex-direction: row; flex-wrap: wrap; }
+  }
+
+  /* 머리글 — 네이비 띠, 왼쪽 앱 이름, 오른쪽 제작자·날짜·로고 */
+  header.app-head{
+    border:2px solid var(--navy); border-radius:14px; background:var(--card);
+    padding:0; overflow:hidden; margin-bottom:18px;
+  }
+  header.app-head .headtop{
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    background:var(--navy); padding:18px 24px;
+  }
+  header.app-head > :not(.headtop){ margin:14px 24px 16px; }
+  header.app-head .headtitle{ flex:1; min-width:0; }
+  header.app-head h1{ margin:0; font-size:1.45rem; font-weight:900; letter-spacing:-0.02em;
+                      color:var(--onnavy); word-break:keep-all; }
+  header.app-head h1 .verline{ display:flex; align-items:center; gap:6px; margin-top:6px; }
+  header.app-head h1 .dia{ display:inline-flex; gap:5px; margin-right:4px; }
+  header.app-head h1 .dia i{ width:10px; height:10px; border-radius:2px; transform:rotate(45deg); display:block; }
+  header.app-head h1 .dia i:nth-child(1){ background:var(--peach); }
+  header.app-head h1 .dia i:nth-child(2){ background:var(--lavender); }
+  header.app-head h1 .dia i:nth-child(3){ background:var(--mint); }
+  header.app-head h1 .dia i:nth-child(4){ background:var(--butter); }
+  header.app-head .head-sub{ color:var(--muted); font-size:14px; word-break:keep-all; }
+  .credit{
+    flex:none; text-align:right; white-space:nowrap;
+    font-size:0.8rem; line-height:1.5; color:var(--lavender);
+    display:flex; align-items:center; gap:9px;
+  }
+  .credit b{ color:var(--onnavy); font-weight:700; font-size:0.9rem; }
+  .credit .claude{ display:block; margin-top:2px; font-size:0.72rem; font-weight:400; color:var(--lavender); }
+  .credit .brandlogo{ display:block; width:36px; height:36px; border-radius:50%; flex:none;
+                      box-shadow:0 0 0 2px var(--onnavy); }
 
   .card {
-    background: white;
-    border-radius: 24px;
+    background: var(--card);
+    border-radius: 20px;
     padding: 24px;
-    box-shadow: 0 12px 34px rgba(120,170,130,0.28);
-    border: 2px solid #ffffff;
+    box-shadow: 0 10px 30px rgba(21,28,51,0.08);
+    border: 1px solid var(--line);
     margin-bottom: 16px;
   }
 
   .btn {
-    border: none;
+    border: 1px solid transparent;
     padding: 12px 24px;
     border-radius: 999px;
     font-size: 15px;
@@ -44,131 +95,191 @@
     transition: all 0.2s;
     font-family: inherit;
   }
-  .btn-primary { background: #6cbf86; color: white; }
-  .btn-primary:hover:not(:disabled) { background: #46a05f; transform: translateY(-2px); }
-  .btn-success { background: #48bb78; color: white; }
-  .btn-success:hover:not(:disabled) { background: #38a169; transform: translateY(-2px); }
-  .btn-danger { background: #f56565; color: white; }
-  .btn-danger:hover { background: #e53e3e; }
-  .btn-secondary { background: #edf2f7; color: #4a5568; }
+  .btn-primary { background: var(--navy); color: var(--onnavy); border-color: var(--navy); }
+  .btn-primary:hover:not(:disabled) { background: var(--navy-dark); transform: translateY(-2px); }
+  .btn-ghost { background: var(--card); color: var(--navy); border-color: var(--navy); }
+  .btn-ghost:hover:not(:disabled) { background: var(--navy-soft); transform: translateY(-2px); }
+  .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn-danger:hover { background: #961c22; }
+  .btn-secondary { background: var(--card); color: var(--navy); border-color: var(--navy); }
+  .btn-secondary:hover { background: var(--navy-soft); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .input {
     width: 100%;
     padding: 14px 16px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--line);
     border-radius: 12px;
     font-size: 16px;
     font-family: inherit;
+    color: var(--ink);
     transition: border 0.2s;
   }
-  .input:focus { outline: none; border-color: #6cbf86; }
+  .input:focus { outline: none; border-color: var(--navy); }
 
   /* Login */
-  .login-box { max-width: 480px; margin: 60px auto; text-align: center; }
+  .login-box { max-width: 480px; margin: 40px auto; text-align: center; }
   .role-buttons { display: grid; gap: 16px; margin-top: 24px; }
   .role-btn {
-    padding: 22px;
+    padding: 20px;
     border: none;
     border-radius: 16px;
     font-size: 17px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s;
-    color: white;
+    color: var(--onnavy);
+    background: var(--navy);
     font-family: inherit;
   }
-  .role-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(0,0,0,0.15); }
+  .role-btn:hover:not(:disabled) { transform: translateY(-3px); background: var(--navy-dark); box-shadow: 0 12px 24px rgba(21,28,51,0.18); }
   .role-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .role-btn.teacher { background: linear-gradient(135deg, #6cbf86, #3f9c54); }
-  .role-btn.student { background: linear-gradient(135deg, #48bb78, #38a169); margin-top: 12px; width: 100%; }
+  .role-btn.student { margin-top: 12px; width: 100%; }
 
   /* Teacher */
+  .hint { color: var(--muted); font-size: 13px; word-break: keep-all; }
   .size-selector { display: flex; gap: 8px; flex-wrap: wrap; }
   .size-btn {
     padding: 10px 20px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--line);
     border-radius: 10px;
-    background: white;
+    background: var(--card);
+    color: var(--navy);
     cursor: pointer;
     font-weight: 700;
     font-family: inherit;
     font-size: 15px;
   }
-  .size-btn.active { background: #6cbf86; color: white; border-color: #6cbf86; }
+  .size-btn:hover { border-color: var(--navy); }
+  .size-btn.active { background: var(--navy); color: var(--onnavy); border-color: var(--navy); }
 
+  .goal-input {
+    width: 90px; padding: 10px 12px; border: 2px solid var(--navy); border-radius: 11px;
+    font-size: 22px; font-weight: 800; text-align: center; color: var(--navy); font-family: inherit;
+  }
   .goal-chip {
     padding: 6px 14px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--line);
     border-radius: 100px;
-    background: white;
+    background: var(--card);
     cursor: pointer;
     font-weight: 700;
     font-family: inherit;
     font-size: 13px;
-    color: #475569;
+    color: var(--navy);
     transition: all 0.15s;
   }
-  .goal-chip:hover { border-color: #f59e0b; }
-  .goal-chip.active { background: #f59e0b; color: white; border-color: #f59e0b; }
+  .goal-chip:hover { border-color: var(--navy); }
+  .goal-chip.active { background: var(--navy); color: var(--onnavy); border-color: var(--navy); }
+
+  /* 기본 그림 세트 */
+  .set-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 4px; }
+  .set-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-bottom: 4px solid var(--mint);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--navy);
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .set-btn[data-set="animal"] { border-bottom-color: var(--peach); }
+  .set-btn[data-set="flower"] { border-bottom-color: var(--lavender); }
+  .set-btn:hover:not(:disabled) { background: var(--navy-soft); transform: translateY(-2px); }
+  .set-btn img { width: 44px; height: 44px; object-fit: contain; flex: none; background: var(--paper); border-radius: 10px; }
+  .set-btn .set-text { display: flex; flex-direction: column; min-width: 0; }
+  .set-btn .set-name { font-size: 16px; font-weight: 800; }
+  .set-btn .set-state { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .set-btn.on { background: var(--navy); color: var(--onnavy); border-color: var(--navy); }
+  .set-btn.on:hover:not(:disabled) { background: var(--navy-dark); }
+  .set-btn.on .set-state { color: var(--butter); }
+  .set-btn.on img { background: var(--paper); }
+  .set-btn:disabled { opacity: 0.6; cursor: wait; }
+  .sub-label { font-size: 14px; font-weight: 700; color: var(--ink); margin: 16px 0 6px; }
+
+  /* 지금 나온 그림 + 다음 그림 버튼 */
+  .now-box {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px; margin-bottom: 12px;
+    border: 1px solid var(--line); border-left: 6px solid var(--butter);
+    border-radius: 14px; background: var(--paper);
+  }
+  .now-box .now-img {
+    width: 100px; height: 100px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .now-box .now-img img { max-width: 90px; max-height: 90px; object-fit: contain; }
+  .now-box .now-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .now-box .now-word { font-size: 26px; font-weight: 900; color: var(--ink); word-break: keep-all; }
+  .student-now { max-width: 540px; margin: 0 auto 4px; justify-content: center; }
+  .student-now .now-img { width: 120px; height: 120px; }
+  .student-now .now-img img { max-width: 110px; max-height: 110px; }
+  .btn-big { font-size: 18px; padding: 14px 30px; }
 
   .image-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-    gap: 12px;
-    margin-top: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+    margin-top: 14px;
   }
   .image-item {
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--line);
     border-radius: 12px;
     overflow: hidden;
-    cursor: pointer;
     transition: all 0.2s;
     position: relative;
-    background: white;
+    background: var(--card);
   }
-  .image-item:hover { border-color: #6cbf86; transform: translateY(-2px); box-shadow: 0 8px 16px rgba(108,191,134,0.2); }
-  .image-item.called { border-color: #48bb78; background: #f0fff4; }
+  .image-item.called { border-color: var(--mint); background: var(--mint-soft); }
   .image-item.called::before {
     content: '✓ 출제됨';
     position: absolute;
-    top: 6px;
-    left: 6px;
-    background: #48bb78;
-    color: white;
-    padding: 2px 8px;
+    top: 4px;
+    left: 4px;
+    background: var(--mint);
+    color: var(--ink);
+    padding: 1px 6px;
     border-radius: 100px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     z-index: 2;
   }
   .image-item img {
     width: 100%;
-    height: 100px;
-    object-fit: cover;
+    height: 72px;
+    object-fit: contain;
+    padding: 5px;
     display: block;
-    background: #f7fafc;
+    background: var(--paper);
   }
   .image-item .label {
-    padding: 8px;
+    padding: 5px 4px;
     text-align: center;
     font-weight: 700;
-    font-size: 13px;
-    background: #f7fafc;
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--card);
+    border-top: 1px solid var(--line);
     word-break: keep-all;
   }
+  .image-item.called .label { background: var(--mint-soft); }
   .image-item .delete {
     position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 24px;
-    height: 24px;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: rgba(245, 101, 101, 0.95);
+    background: rgba(180, 35, 42, 0.95);
     color: white;
     border: none;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 14px;
     z-index: 3;
     display: flex;
     align-items: center;
@@ -177,21 +288,21 @@
 
   /* Drop zone */
   .dropzone {
-    border: 3px dashed #cbd5e0;
+    border: 2px dashed var(--lavender);
     border-radius: 16px;
-    background: #f8fafc;
-    padding: 26px 18px;
+    background: var(--paper);
+    padding: 22px 18px;
     text-align: center;
     transition: all 0.15s;
   }
   .dropzone.dragover {
-    border-color: #6cbf86;
-    background: #f0fff4;
+    border-color: var(--navy);
+    background: var(--navy-soft);
     transform: scale(1.01);
   }
-  .dropzone .dz-icon { font-size: 38px; line-height: 1; }
-  .dropzone .dz-title { font-weight: 700; font-size: 16px; color: #2d3748; margin-top: 8px; }
-  .dropzone .dz-sub { font-size: 13px; color: #718096; margin: 4px 0 14px; }
+  .dropzone .dz-icon { font-size: 34px; line-height: 1; }
+  .dropzone .dz-title { font-weight: 700; font-size: 16px; color: var(--ink); margin-top: 8px; }
+  .dropzone .dz-sub { font-size: 13px; color: var(--muted); margin: 4px 0 14px; word-break: keep-all; }
 
   /* Bingo Board */
   .bingo-board {
@@ -202,8 +313,8 @@
     margin: 24px auto;
   }
   .bingo-cell {
-    background: white;
-    border: 2px solid #e2e8f0;
+    background: var(--card);
+    border: 2px solid var(--line);
     border-radius: 12px;
     display: flex;
     flex-direction: column;
@@ -234,28 +345,28 @@
     flex: 0 0 auto;
     font-size: clamp(10px, 1.6vw, 14px);
     line-height: 1.1;
-    color: #2d3748;
+    color: var(--ink);
     width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .bingo-cell:hover:not(.marked) { background: #f7fafc; border-color: #6cbf86; }
+  .bingo-cell:hover:not(.marked) { background: var(--navy-soft); border-color: var(--navy); }
   .bingo-cell.marked {
-    background: linear-gradient(135deg, #48bb78, #38a169);
-    color: white;
-    border-color: #38a169;
+    background: var(--navy);
+    color: var(--onnavy);
+    border-color: var(--navy);
     transform: scale(0.97);
   }
-  .bingo-cell.marked .cell-word { color: white; }
+  .bingo-cell.marked .cell-word { color: var(--onnavy); }
   .bingo-cell.marked img { opacity: 0.85; }
   .bingo-cell .check-mark {
     position: absolute;
     top: 4px;
     right: 6px;
     font-size: 18px;
-    color: white;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    color: var(--butter);
+    text-shadow: 0 1px 2px rgba(21,28,51,0.4);
   }
   /* .bingo-cell.callable 효과 제거 — 정답을 미리 알려주는 버그였음 */
 
@@ -267,22 +378,23 @@
     margin-top: 12px;
   }
   .participant-chip {
-    background: #edf2f7;
+    background: var(--navy-soft);
+    color: var(--ink);
     padding: 6px 14px;
     border-radius: 100px;
     font-size: 14px;
     font-weight: 600;
   }
   .participant-chip.bingo {
-    background: linear-gradient(135deg, #f6ad55, #ed8936);
-    color: white;
+    background: var(--butter);
+    color: var(--ink);
   }
 
   /* Overlays */
   .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.88);
+    background: rgba(21,28,51,0.92);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -295,11 +407,13 @@
     max-width: min(70vw, 480px);
     max-height: 55vh;
     border-radius: 16px;
+    background: var(--paper);
+    padding: 14px;
     box-shadow: 0 20px 80px rgba(0,0,0,0.5);
   }
   .overlay .word {
     margin-top: 24px;
-    color: white;
+    color: var(--onnavy);
     font-size: clamp(28px, 6vw, 48px);
     font-weight: 900;
     text-align: center;
@@ -315,20 +429,20 @@
   }
   .progress-bar .fill {
     height: 100%;
-    background: white;
+    background: var(--butter);
     width: 100%;
   }
 
   .winner-overlay {
     position: fixed;
     inset: 0;
-    background: linear-gradient(135deg, rgba(108,191,134,0.97), rgba(63,156,84,0.97));
+    background: linear-gradient(135deg, rgba(30,43,80,0.97), rgba(21,28,51,0.97));
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     z-index: 2000;
-    color: white;
+    color: var(--onnavy);
     text-align: center;
     animation: fadeIn 0.4s;
     padding: 24px;
@@ -349,11 +463,12 @@
     font-size: clamp(24px, 5vw, 42px);
     font-weight: 700;
     margin-top: 12px;
-    background: rgba(255,255,255,0.2);
+    background: var(--butter);
+    color: var(--ink);
     padding: 8px 24px;
     border-radius: 100px;
-    backdrop-filter: blur(8px);
   }
+  .winner-overlay .close-winner { margin-top: 32px; background: var(--card); color: var(--navy); border-color: var(--card); }
   .confetti {
     position: absolute;
     width: 10px; height: 10px;
@@ -366,7 +481,7 @@
   }
 
   .share-box {
-    background: #edf2f7;
+    background: var(--navy-soft);
     padding: 12px;
     border-radius: 12px;
     display: flex;
@@ -375,7 +490,7 @@
     margin-top: 12px;
     flex-wrap: wrap;
   }
-  .share-box input { flex: 1; min-width: 200px; background: white; }
+  .share-box input { flex: 1; min-width: 200px; background: var(--card); }
 
   .status-banner {
     text-align: center;
@@ -383,8 +498,10 @@
     border-radius: 12px;
     font-weight: 700;
     margin-bottom: 16px;
-    background: linear-gradient(135deg, #fef5e7, #fed7aa);
-    color: #9c4221;
+    background: var(--butter-soft);
+    border: 1px solid var(--butter);
+    color: var(--ink);
+    word-break: keep-all;
   }
 
   .toast {
@@ -392,22 +509,25 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
-    background: #2d3748;
-    color: white;
+    background: var(--ink);
+    color: var(--onnavy);
     padding: 12px 24px;
     border-radius: 100px;
     z-index: 3000;
     font-weight: 600;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    box-shadow: 0 10px 30px rgba(21,28,51,0.3);
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    word-break: keep-all;
   }
 
-  hr { border: none; border-top: 1px solid #e2e8f0; margin: 18px 0; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
 
   .section-title {
     font-size: 16px;
     font-weight: 700;
     margin-bottom: 12px;
-    color: #2d3748;
+    color: var(--ink);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -419,8 +539,8 @@
     border-radius: 100px;
     font-size: 12px;
     font-weight: 700;
-    background: #6cbf86;
-    color: white;
+    background: var(--navy);
+    color: var(--onnavy);
     margin-left: 6px;
   }
 
@@ -431,39 +551,69 @@
     flex-wrap: wrap;
     gap: 12px;
   }
-  .panel-header h2 { font-size: 22px; }
+  .panel-header h2 { font-size: 22px; color: var(--navy); }
 
+  @media (max-width: 640px) {
+    header.app-head .headtop{ padding:14px 16px; align-items:flex-start; }
+    header.app-head > :not(.headtop){ margin:12px 16px 14px; }
+    header.app-head h1{ font-size:1.15rem; }
+    .credit{ font-size:0.72rem; gap:6px; }
+    .credit b{ font-size:0.8rem; }
+    .credit .brandlogo{ width:28px; height:28px; }
+  }
   @media (max-width: 600px) {
     body { padding: 8px; }
     .card { padding: 16px; border-radius: 16px; }
+    .set-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="header">
-    <h1>🎯 그림보고 랜덤 빙고 게임</h1>
-    <p>선생님이 그림을 보여주면 → 학생은 같은 단어를 빙고판에서 클릭!</p>
-  </div>
+  <header class="app-head">
+    <div class="headtop">
+      <div class="headtitle">
+        <h1>그림보고 랜덤 빙고 게임
+          <span class="verline">
+            <span class="dia" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </span>
+        </h1>
+      </div>
+      <div class="credit">
+        <div class="credittext">
+          made by <b>이경하</b>
+          <span class="claude">Claude 수정 · 2026.12.14</span>
+        </div>
+        <img class="brandlogo" alt="이경하 로고" width="36" height="36" src="data:image/png;base64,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">
+      </div>
+    </div>
+    <p class="head-sub">선생님이 그림을 보여주면 → 학생은 같은 그림을 빙고판에서 클릭!</p>
+  </header>
 
   <!-- 로그인 화면 -->
   <div id="loginScreen" class="card login-box">
-    <h2 style="font-size: 22px; margin-bottom: 4px;">입장하기</h2>
-    <p style="color: #718096; font-size: 14px;">이름 또는 닉네임을 입력하고 입장하세요</p>
+    <h2 style="font-size: 22px; margin-bottom: 4px; color: var(--navy);">입장하기</h2>
+    <p style="color: var(--muted); font-size: 14px;">이름 또는 닉네임을 입력하고 입장하세요</p>
     <div class="role-buttons">
       <div>
         <input id="nicknameInput" class="input" placeholder="이름 또는 닉네임 (10자 이내)" maxlength="10" />
         <button id="studentBtn" class="role-btn student">🎒 입장하기</button>
       </div>
     </div>
-    <p style="margin-top: 20px; color: #718096; font-size: 13px;">
-      방 ID: <strong id="roomIdDisplay">default</strong>
-    </p>
   </div>
 
   <!-- 선생님 패널 -->
   <div id="teacherPanel" style="display: none;">
-    <div class="card">
+   <div class="teacher-layout">
+    <!-- 왼쪽: 참여자 목록 (PC에서는 스크롤해도 늘 보임) -->
+    <aside class="card side-panel">
+      <div class="section-title">👥 참여자 <span class="badge" id="participantCount">0</span></div>
+      <div class="participants" id="participantsList">
+        <span style="color: var(--muted); font-size: 14px;">아직 참여자가 없습니다.</span>
+      </div>
+    </aside>
+
+    <div class="card main-panel">
       <div class="panel-header">
         <h2>👨‍🏫 선생님 화면</h2>
         <button id="resetBtn" class="btn btn-danger">🔄 게임 초기화</button>
@@ -471,19 +621,18 @@
       <hr>
 
       <div class="section-title">1️⃣ 빙고 크기 & 우승 조건</div>
-      <p style="color:#718096; font-size:13px; margin-bottom:6px;">빙고판 크기</p>
+      <p class="hint" style="margin-bottom:6px;">빙고판 크기</p>
       <div class="size-selector">
         <button class="size-btn" data-size="3">3 × 3</button>
         <button class="size-btn active" data-size="4">4 × 4</button>
         <button class="size-btn" data-size="5">5 × 5</button>
       </div>
 
-      <p style="color:#718096; font-size:13px; margin:14px 0 6px;">🏆 몇 빙고를 달성하면 우승?</p>
+      <p class="hint" style="margin:14px 0 6px;">🏆 몇 빙고를 달성하면 우승?</p>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <input type="number" id="bingoGoalInput" min="1" max="12" value="1"
-          style="width:90px; padding:10px 12px; border:2px solid #f59e0b; border-radius:11px; font-size:22px; font-weight:800; text-align:center; color:#b45309; font-family:inherit;">
-        <span style="font-size:14px; font-weight:700; color:#475569;">빙고 달성 시 우승</span>
-        <span style="color:#94a3b8; font-size:12px;">(가로·세로·대각선 합산)</span>
+        <input type="number" id="bingoGoalInput" class="goal-input" min="1" max="12" value="1">
+        <span style="font-size:14px; font-weight:700; color:var(--ink);">빙고 달성 시 우승</span>
+        <span style="color:var(--muted); font-size:12px;">(가로·세로·대각선 합산)</span>
       </div>
       <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
         <button class="goal-chip active" data-goal="1" type="button">1빙고</button>
@@ -494,8 +643,26 @@
 
       <hr>
 
-      <div class="section-title">2️⃣ 이미지 업로드 <span class="badge" id="imageCount">0</span></div>
-      <p style="color: #718096; font-size: 13px; margin-bottom: 12px;">
+      <div class="section-title">2️⃣ 빙고 그림 준비 <span class="badge" id="imageCount">0</span></div>
+      <p class="sub-label" style="margin-top:0;">기본 그림 세트</p>
+      <p class="hint">누르면 25장이 한 번에 들어가고, 한 번 더 누르면 빠집니다. 세트끼리, 직접 올린 그림과도 섞어 쓸 수 있어요.</p>
+      <div class="set-row" id="setRow">
+        <button class="set-btn" data-set="fruit" type="button">
+          <img src="sets/fruit/03.webp" alt="">
+          <span class="set-text"><span class="set-name">과일</span><span class="set-state">25장 넣기</span></span>
+        </button>
+        <button class="set-btn" data-set="animal" type="button">
+          <img src="sets/animal/01.webp" alt="">
+          <span class="set-text"><span class="set-name">동물</span><span class="set-state">25장 넣기</span></span>
+        </button>
+        <button class="set-btn" data-set="flower" type="button">
+          <img src="sets/flower/01.webp" alt="">
+          <span class="set-text"><span class="set-name">꽃</span><span class="set-state">25장 넣기</span></span>
+        </button>
+      </div>
+
+      <p class="sub-label">직접 올리기</p>
+      <p class="hint" style="margin-bottom: 12px;">
         📁 파일명이 빙고 단어로 사용됩니다. (예: <code>사과.png</code> → "사과")
       </p>
       <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
@@ -503,41 +670,35 @@
         <div class="dz-icon">🖼️</div>
         <div class="dz-title">여기로 그림을 끌어다 놓으세요</div>
         <div class="dz-sub">폴더에서 그림을 드래그하거나, 아래 버튼으로 골라도 됩니다</div>
-        <button class="btn btn-primary" id="uploadBtn" type="button">📁 이미지 선택 (여러 개 가능)</button>
+        <button class="btn btn-ghost" id="uploadBtn" type="button">📁 이미지 선택 (여러 개 가능)</button>
       </div>
-      <div id="uploadProgress" style="margin-top: 10px; color: #4a5568; font-size: 14px;"></div>
+      <div id="uploadProgress" style="margin-top: 10px; color: var(--muted); font-size: 14px;"></div>
       <div class="image-grid" id="imageGrid"></div>
 
       <hr>
 
       <div class="section-title">3️⃣ 게임 시작</div>
-      <button class="btn btn-success" id="startBtn">🚀 빙고 보드 생성 & 게임 시작</button>
-      <p style="color: #718096; font-size: 12px; margin-top: 8px;">
+      <button class="btn btn-primary" id="startBtn">🚀 빙고 보드 생성 & 게임 시작</button>
+      <p class="hint" style="font-size: 12px; margin-top: 8px;">
         시작 시 모든 학생에게 무작위 빙고판이 배정됩니다.
       </p>
 
       <hr>
 
-      <div class="section-title">4️⃣ 참여자 <span class="badge" id="participantCount">0</span></div>
-      <div class="participants" id="participantsList">
-        <span style="color: #718096; font-size: 14px;">아직 참여자가 없습니다.</span>
-      </div>
-
-      <hr>
-
-      <div class="section-title">5️⃣ 이미지 클릭으로 출제</div>
-      <p style="color: #718096; font-size: 13px;">
-        위쪽 이미지 그리드에서 출제할 그림을 클릭하면 학생 화면에 2초간 보여집니다.
+      <div class="section-title">4️⃣ 그림 출제 <span class="badge" id="calledCount">0 / 0</span></div>
+      <p class="hint" style="margin-bottom: 10px;">
+        [다음 그림]을 누르면 아직 안 나온 그림 중 하나가 무작위로 학생 화면에 나옵니다. 선생님은 넘기기만 하면 돼요.
       </p>
-    </div>
-
-    <div class="card">
-      <div class="section-title">📎 학생용 링크 공유</div>
-      <div class="share-box">
-        <input type="text" id="shareLink" class="input" readonly>
-        <button class="btn btn-primary" id="copyBtn">📋 복사</button>
+      <div class="now-box">
+        <div class="now-img"><img id="teacherNowImg" alt="" style="display:none"></div>
+        <div class="now-info">
+          <div class="now-label" id="teacherNowLabel">아직 나온 그림이 없어요</div>
+          <div class="now-word" id="teacherNowWord"></div>
+        </div>
       </div>
+      <button class="btn btn-primary btn-big" id="nextBtn" type="button">▶ 다음 그림</button>
     </div>
+   </div>
   </div>
 
   <!-- 학생 패널 -->
@@ -550,9 +711,13 @@
       <div id="studentStatus" class="status-banner">
         ⏳ 선생님이 게임을 시작할 때까지 기다려 주세요...
       </div>
+      <div class="now-box student-now" id="studentNow" style="display:none">
+        <div class="now-img"><img id="studentNowImg" alt=""></div>
+        <div class="now-info"><div class="now-label" id="studentNowLabel">지금 나온 그림</div></div>
+      </div>
       <div class="bingo-board" id="bingoBoard"></div>
-      <div style="text-align:center; color: #718096; font-size: 13px;">
-        💡 선생님이 보여주는 그림과 같은 단어를 빙고판에서 찾아 클릭하세요!
+      <div class="hint" style="text-align:center;">
+        💡 화면에 나온 그림과 같은 그림을 빙고판에서 찾아 누르세요!
       </div>
     </div>
   </div>
@@ -569,7 +734,7 @@
     <div class="emoji">🎉</div>
     <h1>BINGO!</h1>
     <div class="name" id="winnerName"></div>
-    <button class="btn" style="margin-top: 32px; background: white; color: #6cbf86;" id="closeWinnerBtn">닫기</button>
+    <button class="btn close-winner" id="closeWinnerBtn">닫기</button>
   </div>
 
   <div id="toast" class="toast" style="display:none"></div>
@@ -590,22 +755,11 @@
   const db = getDatabase(app);
 
   const urlParams = new URLSearchParams(location.search);
-  // 주소에 방(?room=)이 있으면 학생, 없으면 선생님
-  const roomParam = urlParams.get('room');
-  const isTeacher = !roomParam;
-  let ROOM_ID;
-  if (roomParam) {
-    ROOM_ID = roomParam;
-  } else {
-    // 선생님 — 같은 탭에서는 방을 유지(새로고침해도 같은 게임), 새 탭/새 접속이면 새 방
-    ROOM_ID = sessionStorage.getItem('myRoom');
-    if (!ROOM_ID) {
-      ROOM_ID = 'r' + Math.random().toString(36).slice(2, 7);
-      sessionStorage.setItem('myRoom', ROOM_ID);
-    }
-  }
-  document.getElementById('roomIdDisplay').textContent = ROOM_ID;
-  document.getElementById('shareLink').value = `${location.origin}/?room=${ROOM_ID}`;
+  // 입장 방식 (2026-12-14 변경): 학생 = 기본 주소, 선생님 = 주소 끝에 ?mode=admin
+  // 모두 같은 방(rooms/main)을 쓴다. 학생에게 링크를 따로 나눠 줄 필요가 없다.
+  // (?room=이름 을 붙이면 다른 방 — 시험용이나 예전 공유 링크 호환용)
+  const isTeacher = urlParams.get('mode') === 'admin';
+  const ROOM_ID = (urlParams.get('room') || 'main').replace(/[.#$\[\]\/]/g, '');
 
   const gameRef = dbRef(db, `rooms/${ROOM_ID}`);
 
@@ -629,6 +783,8 @@
   let currentImageId = null;
   let overlayTimer = null;
   let bingoGoal = 1;
+  let lastCalled = null;   // 마지막으로 나온 그림 {imageId, name, n} — 다음 그림을 누를 때까지 화면에 남김
+  let nextBusy = false;    // [다음 그림] 두 번 눌림 방지
 
   // ===== 효과음 (Web Audio API — 외부 파일 없이 동작) =====
   let audioCtx = null;
@@ -692,7 +848,7 @@
   ));
 
   // ===== 로그인 =====
-  // 주소에 ?admin 이 붙으면 선생님으로 자동 입장
+  // 주소에 ?mode=admin 이 붙으면 선생님으로 바로 입장
   async function enterTeacher() {
     // 화면을 먼저 띄운다 (Firebase 응답을 기다리지 않음 → 항상 즉시 표시)
     role = 'teacher';
@@ -750,7 +906,7 @@
       $('participantCount').textContent = online.length;
       const list = $('participantsList');
       if (online.length === 0) {
-        list.innerHTML = '<span style="color: #718096; font-size: 14px;">아직 참여자가 없습니다.</span>';
+        list.innerHTML = '<span style="color: var(--muted); font-size: 14px;">아직 참여자가 없습니다.</span>';
       } else {
         list.innerHTML = online
           .map(([id, v]) => `<span class="participant-chip ${v.bingo ? 'bingo' : ''}">${escapeHtml(v.name)}${v.bingo ? ' 🏆' : ''}</span>`)
@@ -761,11 +917,17 @@
     onValue(child(gameRef, 'images'), snap => {
       imagesCache = snap.val() || {};
       renderImageGrid();
+      renderNow();
     });
 
     onValue(child(gameRef, 'calledImages'), snap => {
       calledImagesCache = snap.val() || {};
       renderImageGrid();
+    });
+
+    onValue(child(gameRef, 'lastCalled'), snap => {
+      lastCalled = snap.val() || null;
+      renderNow();
     });
 
     onValue(child(gameRef, 'winner'), snap => {
@@ -778,6 +940,8 @@
         showOverlay(v, v.name);
       }
     });
+
+    $('nextBtn').onclick = nextImage;
 
     document.querySelectorAll('.size-btn').forEach(btn => {
       btn.onclick = () => {
@@ -807,6 +971,11 @@
     });
     // 초기값 저장
     update(gameRef, { bingoGoal: 1 });
+
+    // 기본 그림 세트 넣기/빼기
+    document.querySelectorAll('.set-btn').forEach(btn => {
+      btn.onclick = () => toggleSet(btn.dataset.set);
+    });
 
     // 파일 선택으로 업로드
     $('uploadBtn').onclick = () => $('fileInput').click();
@@ -847,12 +1016,13 @@
     $('startBtn').onclick = startGame;
 
     $('resetBtn').onclick = async () => {
-      if (!confirm('정말 게임을 초기화하시겠어요?\n(참여자 보드, 업로드 그림, 출제 기록, 우승자 모두 삭제)')) return;
+      if (!confirm('정말 게임을 초기화하시겠어요?\n(참여자 보드, 그림 목록(기본 세트 포함), 출제 기록, 우승자 모두 삭제)')) return;
 
       const partsSnap = await get(child(gameRef, 'participants'));
       const parts = partsSnap.val() || {};
       const updates = {
         currentImage: null,
+        lastCalled: null,
         winner: null,
         gameStarted: false,
         calledImages: null,
@@ -864,18 +1034,6 @@
       });
       await update(gameRef, updates);
       showToast('🔄 초기화 완료 (그림도 모두 삭제됨)');
-    };
-
-    $('copyBtn').onclick = async () => {
-      const link = $('shareLink').value;
-      try {
-        await navigator.clipboard.writeText(link);
-        showToast('📋 링크가 복사되었어요!');
-      } catch {
-        $('shareLink').select();
-        document.execCommand('copy');
-        showToast('📋 복사됨');
-      }
     };
   }
 
@@ -944,7 +1102,64 @@
     setTimeout(() => progress.textContent = '', 3000);
   }
 
+  // ===== 기본 그림 세트 =====
+  // 그림 파일은 앱 폴더 sets/<세트>/01.webp ~ 25.webp 에 있고,
+  // DB에는 { name, url, set } 만 저장한다 (그림 데이터를 DB에 올리지 않음).
+  // 동물·꽃 그림: 캔바 무료 요소 / 과일 그림: 선생님이 준 과일.zip
+  const DEFAULT_SETS = {
+    fruit: { label: '과일', names: ['산딸기','체리','사과','토마토','망고','자몽','석류','서양배','키위','포도',
+      '두리안','망고스틴','레몬','바나나','파파야','용과','람부탄','아보카도','배','블루베리',
+      '멜론','복숭아','참외','무화과','오렌지'] },
+    animal: { label: '동물', names: ['강아지','고양이','토끼','곰','호랑이','사자','코끼리','기린','판다','펭귄',
+      '돼지','말','양','닭','오리','개구리','코알라','얼룩말','여우','하마',
+      '원숭이','거북이','다람쥐','올빼미','고래'] },
+    flower: { label: '꽃', names: ['장미','해바라기','튤립','벚꽃','민들레','무궁화','백합','코스모스','카네이션','연꽃',
+      '수국','라벤더','나팔꽃','데이지','동백꽃','목련','수선화','개나리','진달래','국화',
+      '제비꽃','양귀비','붓꽃','모란','은방울꽃'] }
+  };
+  const setItems = key => DEFAULT_SETS[key].names.map((name, i) => ({
+    name,
+    url: `sets/${key}/${String(i + 1).padStart(2, '0')}.webp`,
+    set: key
+  }));
+  const setImageIds = key => Object.keys(imagesCache).filter(id => imagesCache[id] && imagesCache[id].set === key);
+
+  async function toggleSet(key) {
+    const def = DEFAULT_SETS[key];
+    if (!def) return;
+    const btn = document.querySelector(`.set-btn[data-set="${key}"]`);
+    const ids = setImageIds(key);
+    const removing = ids.length > 0;
+    const updates = {};
+    if (removing) {
+      if (!confirm(`${def.label} 그림 ${ids.length}장을 목록에서 뺄까요?`)) return;
+      ids.forEach(id => { updates[id] = null; });
+    } else {
+      // push().key 로 순서대로 키를 만들어 25장을 한 번에 저장
+      setItems(key).forEach(item => { updates[push(child(gameRef, 'images')).key] = item; });
+    }
+    btn.disabled = true;
+    try {
+      await update(child(gameRef, 'images'), updates);
+      showToast(removing ? `${def.label} 그림을 뺐어요` : `${def.label} 그림 ${def.names.length}장을 넣었어요`);
+    } catch (err) {
+      console.error(err);
+      showToast('❌ 저장하지 못했어요. 인터넷 연결을 확인해 주세요');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function renderSetButtons() {
+    document.querySelectorAll('.set-btn').forEach(btn => {
+      const n = setImageIds(btn.dataset.set).length;
+      btn.classList.toggle('on', n > 0);
+      btn.querySelector('.set-state').textContent = n > 0 ? `✓ ${n}장 들어감 · 빼기` : `${DEFAULT_SETS[btn.dataset.set].names.length}장 넣기`;
+    });
+  }
+
   function renderImageGrid() {
+    renderSetButtons();
     const grid = $('imageGrid');
     const ids = Object.keys(imagesCache);
     $('imageCount').textContent = ids.length;
@@ -960,18 +1175,65 @@
       `;
     }).join('');
 
-    grid.querySelectorAll('.image-item').forEach(item => {
-      item.onclick = e => {
-        if (e.target.classList.contains('delete')) return;
-        showImageToAll(item.dataset.id);
-      };
-    });
+    // 그림을 눌러 고르는 출제는 없앴다(2026-12-14) — 출제는 [다음 그림] 버튼이 무작위로 한다
     grid.querySelectorAll('.delete').forEach(btn => {
       btn.onclick = e => {
         e.stopPropagation();
         deleteImage(btn.dataset.del);
       };
     });
+    renderNextState();
+  }
+
+  // ===== 출제 — [다음 그림] 을 누르면 아직 안 나온 그림 중 하나를 무작위로 =====
+  const remainingIds = () => Object.keys(imagesCache).filter(id => !calledImagesCache[id]);
+
+  function renderNextState() {
+    const btn = $('nextBtn');
+    if (!btn) return;
+    const total = Object.keys(imagesCache).length;
+    const left = remainingIds().length;
+    $('calledCount').textContent = `${total - left} / ${total}`;
+    btn.disabled = nextBusy || left === 0;
+    btn.textContent = total === 0 ? '▶ 다음 그림 (그림을 먼저 넣어 주세요)'
+      : left === 0 ? '✓ 모든 그림이 다 나왔어요'
+      : `▶ 다음 그림 (남은 ${left}장)`;
+  }
+
+  async function nextImage() {
+    if (nextBusy) return;
+    const startedSnap = await get(child(gameRef, 'gameStarted'));
+    if (!startedSnap.val()) { showToast('먼저 3️⃣ 게임 시작을 눌러 주세요'); return; }
+    const left = remainingIds();
+    if (left.length === 0) { showToast('모든 그림이 다 나왔어요'); return; }
+    const id = left[Math.floor(Math.random() * left.length)];
+    nextBusy = true;
+    renderNextState();
+    try {
+      await showImageToAll(id);
+    } catch (err) {
+      console.error(err);
+      showToast('❌ 그림을 보내지 못했어요. 인터넷 연결을 확인해 주세요');
+    }
+    // 학생 화면에 크게 보이는 2초 동안은 다시 누르지 못하게
+    setTimeout(() => { nextBusy = false; renderNextState(); }, 2200);
+  }
+
+  // 지금 나온 그림 — 선생님 화면은 그림+단어, 학생 화면은 그림만
+  function renderNow() {
+    const v = lastCalled;
+    const src = v ? imgSrc(imagesCache[v.imageId]) : '';
+    if (role === 'teacher') {
+      const img = $('teacherNowImg');
+      img.style.display = src ? '' : 'none';
+      if (src) img.src = src;
+      $('teacherNowLabel').textContent = v ? `${v.n}번째 그림` : '아직 나온 그림이 없어요';
+      $('teacherNowWord').textContent = v ? v.name : '';
+    } else if (role === 'student') {
+      $('studentNow').style.display = (v && src) ? '' : 'none';
+      if (src) $('studentNowImg').src = src;
+      $('studentNowLabel').textContent = v ? `지금 나온 그림 (${v.n}번째)` : '';
+    }
   }
 
   async function deleteImage(id) {
@@ -1001,6 +1263,7 @@
       gameStarted: true,
       winner: null,
       currentImage: null,
+      lastCalled: null,
       calledImages: null
     };
 
@@ -1023,13 +1286,15 @@
   async function showImageToAll(imageId) {
     const img = imagesCache[imageId];
     if (!img) return;
+    const n = Object.keys(calledImagesCache).filter(id => imagesCache[id]).length + 1;
     await update(gameRef, {
       [`calledImages/${imageId}`]: true,
       currentImage: {
         imageId,
         name: img.name,
         timestamp: Date.now()
-      }
+      },
+      lastCalled: { imageId, name: img.name, n }
     });
     setTimeout(async () => {
       const snap = await get(child(gameRef, 'currentImage'));
@@ -1063,6 +1328,13 @@
     onValue(child(gameRef, 'images'), snap => {
       imagesCache = snap.val() || {};
       renderBoard();
+      renderNow();
+    });
+
+    // 지금 나온 그림 — 선생님이 [다음 그림]을 누를 때까지 빙고판 위에 남겨 둔다
+    onValue(child(gameRef, 'lastCalled'), snap => {
+      lastCalled = snap.val() || null;
+      renderNow();
     });
 
     onValue(child(gameRef, 'bingoGoal'), snap => {
@@ -1244,7 +1516,7 @@
 
   function spawnConfetti() {
     const ov = $('winnerOverlay');
-    const colors = ['#f6ad55', '#fbd38d', '#48bb78', '#ed8936', '#fff'];
+    const colors = ['#FFC9AE', '#C8B6EE', '#B5E6CF', '#FFE7A0', '#FBFAF7'];  // 피치·라벤더·민트·버터·흰색
     for (let i = 0; i < 60; i++) {
       const c = document.createElement('div');
       c.className = 'confetti';
@@ -1261,6 +1533,5 @@
     $('winnerOverlay').style.display = 'none';
   };
 </script>
-<div style="position:fixed; top:10px; right:14px; color:rgba(80,125,90,0.85); font-size:12px; font-weight:400; z-index:9999; pointer-events:none;">Made by 이경하 선생님</div>
 </body>
 </html>
